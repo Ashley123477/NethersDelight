@@ -19,6 +19,19 @@ sourceSets.main.resources {
     exclude '**/.cache/**'
 }
 
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+configurations {
+    gameTestImplementation.extendsFrom implementation
+    gameTestCompileOnly.extendsFrom compileOnly
+    gameTestRuntimeOnly.extendsFrom runtimeOnly, localRuntime
+}
+
 neoForge {
     version = project.neo_version
     runs {
@@ -33,10 +46,16 @@ neoForge {
             data()
             programArguments.addAll '--mod', 'nethersdelight', '--all', '--output', file('src/generated/resources').absolutePath, '--existing', file('src/main/resources').absolutePath, '--existing-mod', 'farmersdelight'
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'nethersdelight'
+        }
     }
     mods {
         nethersdelight {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
         }
     }
 }
