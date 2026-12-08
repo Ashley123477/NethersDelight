@@ -3,11 +3,11 @@
   "conditions": [
     {
       "condition": "minecraft:entity_properties",
-      "entity": "killer",
+      "entity": "attacker",
       "predicate": {
         "equipment": {
           "mainhand": {
-            "tag": "nethersdelight:tools/machetes"
+            "items": "#nethersdelight:tools/machetes"
           }
         }
       }

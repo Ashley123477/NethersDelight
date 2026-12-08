@@ -9,5 +9,5 @@
       }
     }
   ],
-  "lootTable": "nethersdelight:entities/strider_slice"
+  "table": "nethersdelight:entities/strider_slice"
 }

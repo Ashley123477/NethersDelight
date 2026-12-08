@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "nethersdelight:blackstone_furnace"
+    },
+    "n": {
+      "item": "minecraft:nether_bricks"
+    }
+  },
+  "pattern": [
+    " n ",
+    "nbn",
+    " n "
+  ],
+  "result": {
+    "count": 1,
+    "id": "nethersdelight:nether_brick_smoker"
+  }
+}
