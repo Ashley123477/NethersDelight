@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change for the NeoForge 1.21.1 port
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This port aims to match the original mod's content. Requests for new content are better sent to the original authors.
+  - type: textarea
+    id: request
+    attributes:
+      label: Request
+      description: What would you like to see, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, related mods, or anything else that helps.
