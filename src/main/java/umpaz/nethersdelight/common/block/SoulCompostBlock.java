@@ -1,6 +1,5 @@
 package umpaz.nethersdelight.common.block;
 
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.TriState;
 
 import net.minecraft.core.BlockPos;

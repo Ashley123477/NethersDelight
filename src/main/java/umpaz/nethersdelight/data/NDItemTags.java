@@ -12,7 +12,6 @@ import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDItems;
 import umpaz.nethersdelight.common.tag.NDTags;
 import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.tag.ModTags;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

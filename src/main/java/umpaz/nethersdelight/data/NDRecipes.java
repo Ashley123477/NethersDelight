@@ -18,7 +18,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import java.util.concurrent.CompletableFuture;
 import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
 import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.tag.CommonTags;
 import vectorwing.farmersdelight.data.builder.CookingPotRecipeBuilder;
 
 import javax.annotation.Nonnull;
