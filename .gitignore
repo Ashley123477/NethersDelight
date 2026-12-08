@@ -55,3 +55,6 @@ notes/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local game tests
+src/gameTest/
