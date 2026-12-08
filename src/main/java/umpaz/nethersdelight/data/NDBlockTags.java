@@ -108,6 +108,9 @@ public class NDBlockTags extends IntrinsicHolderTagsProvider<Block>
     }
 
     protected void registerFarmersDelightTags() {
+        tag(net.neoforged.neoforge.common.Tags.Blocks.PLAYER_WORKSTATIONS_FURNACES).add(
+                NDBlocks.BLACKSTONE_FURNACE.get()
+        );
         tag(ModTags.HEAT_SOURCES).add(
                 NDBlocks.BLACKSTONE_STOVE.get(),
                 NDBlocks.BLACKSTONE_FURNACE.get(),
