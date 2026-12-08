@@ -5,6 +5,10 @@ bin
 .metadata
 .classpath
 .project
+.factorypath
+.apt_generated
+eclipse
+.eclipse/
 
 # idea
 out
@@ -12,17 +16,47 @@ out
 *.iws
 *.iml
 .idea
+.run/
+
+# vs code
+.vscode/
 
 # gradle
 build
 .gradle
-src/generated
+.gradle-user/
+!gradle/wrapper/gradle-wrapper.jar
 
-# other
-eclipse
+# runs and logs
 run
-logs
-docsOut
+run-*/
+logs/
+*.log
 
-# Files from Forge MDK
-forge*changelog.txt
+# generated data cache (rebuilt by runData)
+**/src/generated/**/.cache/
+
+# compiled jars
+jars
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# secrets and local settings
+.env
+.env.*
+*.env
+local.properties
+gradle-local.properties
+secrets.properties
+
+# local notes
+HANDOFF*
+NOTES*
+notes/
+.worktrees/
+worktrees/
+*.report.md
+
+# OS files
+.DS_Store
+Thumbs.db

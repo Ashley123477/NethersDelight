@@ -6,8 +6,10 @@ import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDBlocks;
 import umpaz.nethersdelight.common.tag.NDTags;
@@ -23,9 +25,9 @@ public class NDBlockTags extends IntrinsicHolderTagsProvider<Block>
     public NDBlockTags(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries, @Nullable ExistingFileHelper fileHelper) {
         super(
                 packOutput,
-                ForgeRegistries.Keys.BLOCKS,
+                net.minecraft.core.registries.Registries.BLOCK,
                 registries,
-                (Block attribute) -> ForgeRegistries.BLOCKS.getResourceKey(attribute).get(),
+                (Block attribute) -> BuiltInRegistries.BLOCK.getResourceKey(attribute).get(),
                 NethersDelight.MODID,
                 fileHelper
         );

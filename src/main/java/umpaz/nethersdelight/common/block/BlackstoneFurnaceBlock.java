@@ -1,5 +1,6 @@
 package umpaz.nethersdelight.common.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,8 +24,15 @@ import javax.annotation.Nullable;
 
 public class BlackstoneFurnaceBlock extends AbstractFurnaceBlock {
 
+    public static final MapCodec<BlackstoneFurnaceBlock> CODEC = simpleCodec(BlackstoneFurnaceBlock::new);
+
     public BlackstoneFurnaceBlock(BlockBehaviour.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends AbstractFurnaceBlock> codec() {
+        return CODEC;
     }
 
     @Override

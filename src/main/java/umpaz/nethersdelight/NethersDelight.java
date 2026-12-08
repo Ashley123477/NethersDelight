@@ -1,10 +1,8 @@
 package umpaz.nethersdelight;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import umpaz.nethersdelight.common.registry.*;
 
@@ -14,16 +12,12 @@ public class NethersDelight
 	public static final String MODID = "nethersdelight";
 	public static final Logger LOGGER = LogUtils.getLogger();
 
-	public NethersDelight() {
-		final IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-
+	public NethersDelight(IEventBus modEventBus) {
 		NDItems.ITEMS.register(modEventBus);
 		NDBlocks.BLOCKS.register(modEventBus);
 		NDLootModifiers.LOOT_MODIFIERS.register(modEventBus);
 		NDFeatures.FEATURES.register(modEventBus);
 		NDBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
 		NDCreativeTab.TABS.register(modEventBus);
-
-		MinecraftForge.EVENT_BUS.register(this);
 	}
 }

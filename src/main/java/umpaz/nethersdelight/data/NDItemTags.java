@@ -7,7 +7,7 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDItems;
 import umpaz.nethersdelight.common.tag.NDTags;
@@ -64,8 +64,16 @@ public class NDItemTags extends ItemTagsProvider {
                 NDItems.NETHERITE_MACHETE.get()
         );
 
-        tag(ModTags.CABBAGE_ROLL_INGREDIENTS).add(
+        tag(net.neoforged.neoforge.common.Tags.Items.FOODS_RAW_MEAT).add(
                 NDItems.HOGLIN_LOIN.get()
+        );
+
+        tag(ItemTags.MEAT).add(
+                NDItems.HOGLIN_LOIN.get(),
+                NDItems.HOGLIN_SIRLOIN.get(),
+                NDItems.STRIDER_SLICE.get(),
+                NDItems.GROUND_STRIDER.get(),
+                NDItems.HOGLIN_EAR.get()
         );
 
     }

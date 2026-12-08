@@ -7,7 +7,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Container;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -36,7 +38,7 @@ public abstract class AbstractStoveBlockEntity<R extends AbstractCookingRecipe, 
     private final NonNullList<ItemStack> items;
     private final int[] cookingProgress;
     private final int[] cookingTime;
-    private final RecipeManager.CachedCheck<Container, R> recipeLookup;
+    private final RecipeManager.CachedCheck<SingleRecipeInput, R> recipeLookup;
     private final Vec2[] itemRenderOffsets;
 
     protected AbstractStoveBlockEntity(BlockEntityType<?> blockEntityType, int inventorySlotCount, RT recipeType, BlockPos pos, BlockState state, Vec2[] offsets) {
@@ -54,11 +56,12 @@ public abstract class AbstractStoveBlockEntity<R extends AbstractCookingRecipe, 
         return this.items;
     }
 
-    public void load(CompoundTag nbtTag) {
-        super.load(nbtTag);
+    @Override
+    protected void loadAdditional(CompoundTag nbtTag, HolderLookup.Provider registries) {
+        super.loadAdditional(nbtTag, registries);
 
         this.items.clear();
-        ContainerHelper.loadAllItems(nbtTag, this.items);
+        ContainerHelper.loadAllItems(nbtTag, this.items, registries);
 
         if (nbtTag.contains("CookingTimes", 11)) {
             int[] arrayCookingTimes = nbtTag.getIntArray("CookingTimes");
@@ -71,16 +74,18 @@ public abstract class AbstractStoveBlockEntity<R extends AbstractCookingRecipe, 
         }
     }
 
-    public void saveAdditional(CompoundTag nbtTag) {
-        super.saveAdditional(nbtTag);
-        ContainerHelper.saveAllItems(nbtTag, this.items, true);
+    @Override
+    protected void saveAdditional(CompoundTag nbtTag, HolderLookup.Provider registries) {
+        super.saveAdditional(nbtTag, registries);
+        ContainerHelper.saveAllItems(nbtTag, this.items, true, registries);
         nbtTag.putIntArray("CookingTimes", this.cookingProgress);
         nbtTag.putIntArray("CookingTotalTimes", this.cookingTime);
     }
 
-    public CompoundTag getUpdateTag() {
-        CompoundTag nbtTag = super.getUpdateTag();
-        ContainerHelper.saveAllItems(nbtTag, this.items, true);
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag nbtTag = super.getUpdateTag(registries);
+        ContainerHelper.saveAllItems(nbtTag, this.items, true, registries);
         return nbtTag;
     }
 
@@ -138,9 +143,9 @@ public abstract class AbstractStoveBlockEntity<R extends AbstractCookingRecipe, 
             int var10002 = stove.cookingProgress[i]++;
             if (stove.cookingProgress[i] < stove.cookingTime[i]) continue;
 
-            Container inventoryWrapper = new SimpleContainer(stoveStack);
-            ItemStack result = stove.recipeLookup.getRecipeFor(inventoryWrapper, level).map((recipe) -> {
-                return recipe.assemble(inventoryWrapper, level.registryAccess());
+            SingleRecipeInput recipeInput = new SingleRecipeInput(stoveStack);
+            ItemStack result = stove.recipeLookup.getRecipeFor(recipeInput, level).map((recipe) -> {
+                return recipe.value().assemble(recipeInput, level.registryAccess());
             }).orElse(stoveStack);
             if (!result.isItemEnabled(level.enabledFeatures())) continue;
 
@@ -163,7 +168,7 @@ public abstract class AbstractStoveBlockEntity<R extends AbstractCookingRecipe, 
     public Optional<R> getCookableRecipe(ItemStack item) {
         if (isBlockedAbove()) return Optional.empty();
         if (items.stream().noneMatch(ItemStack::isEmpty)) return Optional.empty();
-        return this.recipeLookup.getRecipeFor(new SimpleContainer(item), this.level);
+        return this.recipeLookup.getRecipeFor(new SingleRecipeInput(item), this.level).map(RecipeHolder::value);
     }
 
     public boolean placeFood(@Nullable Entity placer, ItemStack itemStackToPlace, int cookingTime) {

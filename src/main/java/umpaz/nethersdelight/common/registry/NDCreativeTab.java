@@ -3,20 +3,21 @@ package umpaz.nethersdelight.common.registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.utility.NDTextUtils;
 
 
-@Mod.EventBusSubscriber(modid = NethersDelight.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = NethersDelight.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class NDCreativeTab {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, NethersDelight.MODID);
 
-    public static final RegistryObject<CreativeModeTab> NETHERS_DELIGHT_TAB = TABS.register("main",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> NETHERS_DELIGHT_TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(NDTextUtils.getTranslation("itemGroup.main"))
                     .icon(NDItems.BLACKSTONE_STOVE.get()::getDefaultInstance)
@@ -73,7 +74,7 @@ public class NDCreativeTab {
         acceptFoodItems(event);
 
         event.accept(NDItems.HOGLIN_HIDE.get());
-        event.getEntries().putBefore(
+        event.insertBefore(
                 NDItems.STUFFED_HOGLIN.get().getDefaultInstance(),
                 NDItems.RAW_STUFFED_HOGLIN.get().getDefaultInstance(),
                 CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
@@ -101,7 +102,7 @@ public class NDCreativeTab {
         event.accept(NDItems.PLATE_OF_STUFFED_HOGLIN_ROAST.get());
         event.accept(NDItems.NETHER_SKEWER.get());
         event.accept(NDItems.MAGMA_GELATIN.get());
-        event.getEntries().putAfter(
+        event.insertAfter(
                 NDItems.PROPELPLANT_CANE.get().getDefaultInstance(),
                 NDItems.PROPELPEARL.get().getDefaultInstance(),
                 CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS

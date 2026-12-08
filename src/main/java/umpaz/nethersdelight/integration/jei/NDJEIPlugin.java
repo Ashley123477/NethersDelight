@@ -23,7 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @SuppressWarnings("unused")
 public class NDJEIPlugin implements IModPlugin
 {
-    private static final ResourceLocation ID = new ResourceLocation(NethersDelight.MODID, "jei_plugin");
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "jei_plugin");
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registry) {

@@ -9,6 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -30,11 +31,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbilities;
 import umpaz.nethersdelight.common.block.entity.AbstractStoveBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModDamageTypes;
 import vectorwing.farmersdelight.common.registry.ModSounds;
@@ -54,26 +55,25 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock {
         );
     }
 
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(LIT)) {
-            if (tryToExtinguish(state, level, pos, player, hand, hit)) return InteractionResult.sidedSuccess(level.isClientSide());
+            if (tryToExtinguish(state, level, pos, player, hand, hit)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
         } else {
-            if (tryToIgnite(state, level, pos, player, hand, hit)) return InteractionResult.sidedSuccess(level.isClientSide());
+            if (tryToIgnite(state, level, pos, player, hand, hit)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
 
-        if (tryToPlaceFoodItem(state, level, pos, player, hand, hit)) return InteractionResult.sidedSuccess(level.isClientSide());
-        return InteractionResult.PASS;
+        if (tryToPlaceFoodItem(state, level, pos, player, hand, hit)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     protected boolean tryToIgnite(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack heldStack = player.getItemInHand(hand);
         Item heldItem = heldStack.getItem();
 
-        if (heldStack.canPerformAction(ToolActions.SHOVEL_DIG)) {
+        if (heldStack.canPerformAction(ItemAbilities.SHOVEL_DIG)) {
             this.extinguish(player, state, level, pos);
-            heldStack.hurtAndBreak(1, player, (action) -> {
-                action.broadcastBreakEvent(hand);
-            });
+            heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             return true;
         }
 
@@ -101,9 +101,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock {
         if (heldItem instanceof FlintAndSteelItem) {
             level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, MathUtils.RAND.nextFloat() * 0.4F + 0.8F);
             this.ignite(state, level, pos);
-            heldStack.hurtAndBreak(1, player, (action) -> {
-                action.broadcastBreakEvent(hand);
-            });
+            heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             return true;
         }
 
@@ -146,7 +144,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock {
 
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         boolean isLit = level.getBlockState(pos).getValue(LIT);
-        if (isLit && !entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
+        if (isLit && !entity.fireImmune() && entity instanceof LivingEntity) {
             entity.hurt(ModDamageTypes.getSimpleDamageSource(level, ModDamageTypes.STOVE_BURN), 1.0F);
         }
 
@@ -240,7 +238,8 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock {
     }
 
     @Nullable
-    public BlockPathTypes getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, @Nullable Mob entity) {
-        return state.getValue(LIT) ? BlockPathTypes.DAMAGE_FIRE : null;
+    @Override
+    public PathType getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, @Nullable Mob entity) {
+        return state.getValue(LIT) ? PathType.DAMAGE_FIRE : null;
     }
 }
