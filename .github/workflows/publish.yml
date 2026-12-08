@@ -1,36 +1,79 @@
-name: Publish to CurseForge and Modrinth
+name: Publish to CurseForge
 
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - '1.21.1-*'
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
     steps:
-      - name: checkout repository
-        uses: actions/checkout@v3.6.0
-      - name: validate gradle wrapper
-        uses: gradle/wrapper-validation-action@v1
-      - name: setup jdk 17
-        uses: actions/setup-java@v3.12.0
+      - name: Skip tag pushes that belong to a release
+        id: check
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/checkout@v4
         with:
-          java-version: "17"
-          distribution: "microsoft"
-      - name: make gradle wrapper executable
-        if: ${{ runner.os != 'Windows' }}
-        run: chmod +x ./gradlew
-      - name: generate resources
-        run: ./gradlew runData
-        continue-on-error: true
-      - name: build
-        run: ./gradlew build
-      - name: Publish Minecraft Mods Forge
+          ref: ${{ env.TAG }}
+
+      - name: Check tag matches mod version
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          mc=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          mod=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          if [ "$TAG" != "$mc-$mod" ]; then
+            echo "Tag $TAG does not match version $mc-$mod in gradle.properties"
+            exit 1
+          fi
+
+      - name: Setup JDK 21
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        if: steps.check.outputs.skip != 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build
+
+      - name: Publish to CurseForge
+        if: steps.check.outputs.skip != 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          curseforge-id: 496394
-          modrinth-id: Vv0RM7WN
+          curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          
+          files: build/libs/NethersDelight-${{ env.TAG }}.jar
+          name: Nether's Delight ${{ env.TAG }}
+          version: ${{ env.TAG }}
+          version-type: release
+          changelog: ${{ github.event.release.body }}
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+          dependencies: farmers-delight(required)

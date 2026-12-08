@@ -1,28 +1,30 @@
 # Nether's Delight
 
-<a href="https://www.curseforge.com/minecraft/mc-mods/nethers-delight">
-  <img src="http://cf.way2muchnoise.eu/full_496394_downloads.svg" alt="Curseforge Downloads">
-</a>
-<a href="https://discord.gg/Vnw54PjFPJ">
-  <img alt="Discord" src="https://img.shields.io/discord/855495317298741248?color=brightgreen&label=Discord">
-</a>
-<br>
 <img src="https://i.imgur.com/Tn69SDR.png" width="50%">
 
-## Overview
-### 📖 About
+### **[Farmer's Delight](https://github.com/vectorwing/FarmersDelight)** addon that brings culinary content to the Nether.
 
-**Nether's Delight** is an addon mod for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 
-based around adding culinary content to the nether!  
+Unofficial NeoForge 1.21.1 port of [Nether's Delight](https://www.curseforge.com/minecraft/mc-mods/nethers-delight) by Umpaz and SoyTutta. The original Forge source is at [Chefs-Delight/NethersDelight_Forge](https://github.com/Chefs-Delight/NethersDelight_Forge).
 
-Using advanced hunting techniques and culinary skills, you can manage to prepare a myriad of disgusting meals and
-moss-covered snacks, and maybe survive a little longer in the Nether!
+This port is not made or endorsed by the original authors. Please report problems with it on [this repository's issue tracker](https://github.com/Ashley123477/NethersDelight/issues), not to the original mod.
 
-This Addon Mod for Farmer's Delight focuses on giving more content to the Nether to satisfy our desire to taste its 
-infernal creatures!
+Requires Java 21, NeoForge 21.1.257 or newer, and Farmer's Delight 1.3.4.
 
-### 🔨 Required Dependencies:
-- [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)
+## Building
 
-### ❔ Questions
-Join our [Discord](https://discord.gg/Vnw54PjFPJ) to ask about anything you need help with, or are confused by!
+Build with `./gradlew build`. The jar is written to `build/libs`.
+Run `./gradlew runData` before rebuilding after changes to the data generators.
+
+## Changes from the Forge version
+
+All content, recipes and gameplay are kept. Differences:
+
+- Data uses the 1.21.1 formats (`recipe/`, `loot_table/`, `tags/item/` and NeoForge loot modifiers).
+- Nether meats are in the `minecraft:meat` item tag, which replaces the old meat food flag.
+- Killing spiders with a machete now drops extra string, as intended. The condition for it failed to load in the Forge version.
+
+See `CHANGELOG.md` for release notes.
+
+## License
+
+MIT, see `LICENSE`. Original work by Umpaz and SoyTutta.
