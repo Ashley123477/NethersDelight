@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_strider_slice": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nethersdelight:strider_slice"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "nethersdelight:grilled_strider"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_strider_slice"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nethersdelight:grilled_strider"
+    ]
+  }
+}

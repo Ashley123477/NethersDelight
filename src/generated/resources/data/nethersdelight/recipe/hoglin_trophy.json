@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": {
+      "item": "minecraft:gold_nugget"
+    },
+    "h": {
+      "item": "nethersdelight:hoglin_hide"
+    },
+    "p": {
+      "tag": "minecraft:planks"
+    },
+    "w": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "php",
+    "pwp",
+    "ggg"
+  ],
+  "result": {
+    "count": 1,
+    "id": "nethersdelight:hoglin_trophy"
+  }
+}

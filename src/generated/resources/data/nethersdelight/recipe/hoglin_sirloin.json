@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "nethersdelight:hoglin_loin"
+  },
+  "result": {
+    "count": 1,
+    "id": "nethersdelight:hoglin_sirloin"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "farmersdelight:cooking",
+  "container": {
+    "count": 1,
+    "id": "minecraft:lava_bucket"
+  },
+  "experience": 1.0,
+  "ingredients": [
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "nethersdelight:propelpearl"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "nethersdelight:magma_gelatin"
+  }
+}
