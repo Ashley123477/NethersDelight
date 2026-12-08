@@ -3,6 +3,7 @@ package umpaz.nethersdelight.common.registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -101,11 +102,12 @@ public class NDCreativeTab {
         event.accept(NDItems.PLATE_OF_STUFFED_HOGLIN_ROAST.get());
         event.accept(NDItems.NETHER_SKEWER.get());
         event.accept(NDItems.MAGMA_GELATIN.get());
-        event.insertAfter(
-                NDItems.PROPELPLANT_CANE.get().getDefaultInstance(),
-                NDItems.PROPELPEARL.get().getDefaultInstance(),
-                CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-        );
+        ItemStack cane = NDItems.PROPELPLANT_CANE.get().getDefaultInstance();
+        if (event.getParentEntries().contains(cane)) {
+            event.insertAfter(cane, NDItems.PROPELPEARL.get().getDefaultInstance(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        } else {
+            event.accept(NDItems.PROPELPEARL.get());
+        }
     }
 
     @SubscribeEvent
