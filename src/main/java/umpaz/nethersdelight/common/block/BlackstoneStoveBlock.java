@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,10 +25,12 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import umpaz.nethersdelight.common.registry.NDBlockEntityTypes;
 import vectorwing.farmersdelight.common.registry.ModDamageTypes;
 import vectorwing.farmersdelight.common.registry.ModSounds;
@@ -36,6 +39,7 @@ import vectorwing.farmersdelight.common.utility.MathUtils;
 import javax.annotation.Nullable;
 
 public class BlackstoneStoveBlock extends AbstractStoveBlock {
+    public static final MapCodec<BlackstoneStoveBlock> CODEC = simpleCodec(BlackstoneStoveBlock::new);
     public static final BooleanProperty SOUL = BooleanProperty.create("soul");;
 
     public BlackstoneStoveBlock(Properties properties) {
@@ -44,7 +48,12 @@ public class BlackstoneStoveBlock extends AbstractStoveBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack heldStack = player.getItemInHand(hand);
         Item heldItem = heldStack.getItem();
 
@@ -56,9 +65,9 @@ public class BlackstoneStoveBlock extends AbstractStoveBlock {
             if (!player.isCreative()) {
                 heldStack.shrink(1);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return super.use(state, level, pos, player, hand, hit);
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
     public void soulLight(BlockState state, Level level, BlockPos pos) {
@@ -69,8 +78,8 @@ public class BlackstoneStoveBlock extends AbstractStoveBlock {
         Direction direction = state.getValue(BlackstoneStoveBlock.FACING);
         Direction.Axis direction$axis = direction.getAxis();
 
-        level.playLocalSound(x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.2F, 2.6F, false);
-        level.playLocalSound(x, y, z, SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 1.5F, 2.6F, false);
+        level.playLocalSound(x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.2F, 2.6F, false);
+        level.playLocalSound(x, y, z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5F, 2.6F, false);
 
         {
             double horizontalOffset = MathUtils.RAND.nextDouble() * 0.6D - 0.3D;
@@ -103,7 +112,7 @@ public class BlackstoneStoveBlock extends AbstractStoveBlock {
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         boolean isLit = level.getBlockState(pos).getValue(LIT);
         boolean isSoul = level.getBlockState(pos).getValue(SOUL);
-        if (isLit && isSoul && !entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)) {
+        if (isLit && isSoul && !entity.fireImmune() && entity instanceof LivingEntity) {
             entity.hurt(ModDamageTypes.getSimpleDamageSource(level, ModDamageTypes.STOVE_BURN), 2.0F);
         }
 

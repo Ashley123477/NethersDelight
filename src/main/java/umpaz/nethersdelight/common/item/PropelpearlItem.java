@@ -26,7 +26,7 @@ public class PropelpearlItem extends Item {
 			if (!worldIn.isClientSide) {
 				if (!entity.fireImmune()) {
 					entity.setRemainingFireTicks(entity.getRemainingFireTicks() + 1);
-					entity.setSecondsOnFire(4);
+					entity.igniteForSeconds(4);
 				}
 			}
 		}

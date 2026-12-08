@@ -1,5 +1,8 @@
 package umpaz.nethersdelight.common.block;
 
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.util.TriState;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,8 +17,8 @@ import net.minecraft.world.level.block.FungusBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import umpaz.nethersdelight.common.registry.NDBlocks;
 import umpaz.nethersdelight.common.tag.NDTags;
 
@@ -99,11 +102,8 @@ public class SoulCompostBlock extends Block
     }
 
     @Override
-    public boolean canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, net.minecraftforge.common.IPlantable plantable) {
-        BlockState plant = plantable.getPlant(level, pos.relative(facing));
-        Block plantBlock = plant.getBlock();
-        if (plantBlock instanceof FungusBlock) return true;
-
-        return false;
+    public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
+        if (plant.getBlock() instanceof FungusBlock) return TriState.TRUE;
+        return TriState.DEFAULT;
     }
 }

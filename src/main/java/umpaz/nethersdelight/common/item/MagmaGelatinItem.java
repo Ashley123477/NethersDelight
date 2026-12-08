@@ -31,14 +31,14 @@ public class MagmaGelatinItem extends ConsumableItem {
 			if (!worldIn.isClientSide) {
 				if (!consumer.fireImmune()) {
 					consumer.setRemainingFireTicks(consumer.getRemainingFireTicks() + 1);
-					consumer.setSecondsOnFire(60);
+					consumer.igniteForSeconds(60);
 				}
 				this.affectConsumer(stack, worldIn, consumer);
 			}
 
 			ItemStack containerStack = stack.getCraftingRemainingItem();
 
-			if (stack.isEdible()) {
+			if (stack.has(net.minecraft.core.component.DataComponents.FOOD)) {
 				super.finishUsingItem(stack, worldIn, consumer);
 			} else {
 				Player player = consumer instanceof Player ? (Player) consumer : null;

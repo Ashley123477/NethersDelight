@@ -6,7 +6,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,6 +38,7 @@ import vectorwing.farmersdelight.common.utility.TextUtils;
 import javax.annotation.Nullable;
 
 public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
+	public static final MapCodec<StuffedHoglinBlock> CODEC = simpleCodec(StuffedHoglinBlock::new);
 
 	public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
 	public static final IntegerProperty SERVINGS = IntegerProperty.create("servings", 0, 11);
@@ -162,6 +164,11 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 	};
 
 
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+		return CODEC;
+	}
+
 	public StuffedHoglinBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(SERVINGS, 11).setValue(PART, BedPart.HEAD));
@@ -220,7 +227,7 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	public void playerWillDestroy(Level p_49505_, BlockPos p_49506_, BlockState p_49507_, Player p_49508_) {
+	public BlockState playerWillDestroy(Level p_49505_, BlockPos p_49506_, BlockState p_49507_, Player p_49508_) {
 		if (!p_49505_.isClientSide && p_49508_.isCreative()) {
 			BedPart bedpart = p_49507_.getValue(PART);
 			if (bedpart == BedPart.FOOT) {
@@ -233,7 +240,7 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 			}
 		}
 
-		super.playerWillDestroy(p_49505_, p_49506_, p_49507_, p_49508_);
+		return super.playerWillDestroy(p_49505_, p_49506_, p_49507_, p_49508_);
 	}
 
 	@Nullable
@@ -269,9 +276,8 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 	
 	
 	@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
 		int servings = state.getValue(SERVINGS);
-		ItemStack heldStack = player.getItemInHand(handIn);
 		
 		if (servings > 9) {
 			if (heldStack.is(ModTags.KNIVES)) {
@@ -301,10 +307,10 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 				player.displayClientMessage(TextUtils.getTranslation("block.feast.use_container", new ItemStack(Items.BOWL).getHoverName()), true);
 				}
 			}
-		 return InteractionResult.SUCCESS;
+		 return ItemInteractionResult.SUCCESS;
 	}
 	
-	protected InteractionResult cutEar(Level level, BlockPos pos, BlockState state) {
+	protected ItemInteractionResult cutEar(Level level, BlockPos pos, BlockState state) {
 		int servings = state.getValue(SERVINGS);
 		BedPart part = state.getValue(PART);
         BlockPos pairPos = pos.relative(getDirectionToOther(part, state.getValue(FACING)));
@@ -315,10 +321,10 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 
 		Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(NDItems.HOGLIN_EAR.get()));
 		level.playSound(null, pos, ModSounds.BLOCK_CUTTING_BOARD_KNIFE.get(), SoundSource.PLAYERS, 0.8F, 0.8F);
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 	
-	protected InteractionResult takeServing(Level level, BlockPos pos, BlockState state, Player player, InteractionHand handIn, Item serving) {
+	protected ItemInteractionResult takeServing(Level level, BlockPos pos, BlockState state, Player player, InteractionHand handIn, Item serving) {
 		int servings = state.getValue(SERVINGS);
 		BedPart part = state.getValue(PART);
         BlockPos pairPos = pos.relative(getDirectionToOther(part, state.getValue(FACING)));
@@ -334,7 +340,7 @@ public class StuffedHoglinBlock extends HorizontalDirectionalBlock {
 		if (!player.getInventory().add(new ItemStack(serving))) {
 			player.drop(new ItemStack(serving), false);
 		}
-		level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0F, 1.0F);
-		return InteractionResult.SUCCESS;
+		level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+		return ItemInteractionResult.SUCCESS;
 	}
 }

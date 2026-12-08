@@ -1,5 +1,7 @@
 package umpaz.nethersdelight.common.block;
 
+import net.minecraft.world.level.pathfinder.PathType;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -25,25 +27,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.event.level.PistonEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.level.PistonEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDBlocks;
 import umpaz.nethersdelight.common.registry.NDItems;
 
 
-@Mod.EventBusSubscriber(modid = NethersDelight.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class PropelplantCaneBlock extends Block implements IPlantable, BonemealableBlock {
+@EventBusSubscriber(modid = NethersDelight.MODID)
+public class PropelplantCaneBlock extends Block implements BonemealableBlock {
     public static final BooleanProperty PEARL = BooleanProperty.create("pearl");
     public static final BooleanProperty STEM = BooleanProperty.create("stem");
     public static final BooleanProperty BUD = BooleanProperty.create("bud");
@@ -63,7 +63,7 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(NDItems.PROPELPLANT_CANE.get());
     }
 
@@ -73,11 +73,11 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult context) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult context) {
         if (state.getValue(PEARL)) {
-            return harvestPearls(state, level, pos, player, hand, context);
+            return harvestPearls(state, level, pos, player, context);
         }
-        return super.use(state, level, pos, player, hand, context);
+        return super.useWithoutItem(state, level, pos, player, context);
     }
 
     @Override
@@ -219,7 +219,7 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
         super.onBlockExploded(state, level, pos, explosion);
     }
 
-    protected InteractionResult harvestPearls(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult context) {
+    protected InteractionResult harvestPearls(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult context) {
         int j = 1 + level.random.nextInt(2);
         popResource(level, pos, new ItemStack(NDItems.PROPELPEARL.get(), j));
         level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
@@ -264,7 +264,7 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
     }
 
     protected boolean mayPlaceOn(BlockState state, LevelReader level, BlockPos pos) {
-        return state.is(BlockTags.NYLIUM) || state.is(Tags.Blocks.NETHERRACK) || state.is(NDBlocks.RICH_SOUL_SOIL.get());
+        return state.is(BlockTags.NYLIUM) || state.is(Tags.Blocks.NETHERRACKS) || state.is(NDBlocks.RICH_SOUL_SOIL.get());
     }
 
     @Override
@@ -274,7 +274,7 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClientSide) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(BUD) && !state.getValue(PEARL);
     }
 
@@ -289,22 +289,12 @@ public class PropelplantCaneBlock extends Block implements IPlantable, Bonemeala
     }
 
     @Override
-    public @Nullable BlockPathTypes getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
-        return BlockPathTypes.DAMAGE_OTHER;
+    public @Nullable PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+        return PathType.DAMAGE_OTHER;
     }
 
     @Override
-    public @Nullable BlockPathTypes getAdjacentBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob, BlockPathTypes originalType) {
-        return BlockPathTypes.DAMAGE_OTHER;
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.NETHER;
-    }
-
-    @Override
-    public BlockState getPlant(BlockGetter level, BlockPos pos) {
-        return defaultBlockState();
+    public @Nullable PathType getAdjacentBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob, PathType originalType) {
+        return PathType.DAMAGE_OTHER;
     }
 }

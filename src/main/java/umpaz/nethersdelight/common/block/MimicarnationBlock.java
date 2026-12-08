@@ -6,7 +6,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +30,7 @@ import java.util.Random;
 
 public class MimicarnationBlock extends FlowerBlock {
 
-	public MimicarnationBlock(MobEffect suspiciousStewEffect, int length, Properties properties) {
+	public MimicarnationBlock(Holder<MobEffect> suspiciousStewEffect, float length, Properties properties) {
 		super(suspiciousStewEffect, length, properties);
 	}
 
@@ -55,8 +56,7 @@ public class MimicarnationBlock extends FlowerBlock {
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-		ItemStack heldStack = player.getItemInHand(handIn);
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
 		Item heldItem = heldStack.getItem();
 		VoxelShape voxelshape = this.getShape(state, level, pos, CollisionContext.empty());
 		Vec3 vec3 = voxelshape.bounds().getCenter();
@@ -66,10 +66,10 @@ public class MimicarnationBlock extends FlowerBlock {
 		ItemEntity itemEntity = new ItemEntity(level, pos.getX() + vec3.x, pos.getY(), pos.getZ() + vec3.z, new ItemStack(heldItem, 1));
 		itemEntity.setDeltaMovement(Vec3.ZERO);
 		if (heldStack.isEmpty()) {
-			return InteractionResult.PASS;
+			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (heldStack.is(NDTags.MEAL_ITEM) && belowBlock == NDBlocks.RICH_SOUL_SOIL.get()) {
-			level.playSound(null, pos, SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 5.0F, 5.0F);
+			level.playSound(null, pos, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 5.0F, 5.0F);
 			level.addFreshEntity(itemEntity);
 			level.removeBlock(pos, false);
 			Random random = new Random();
@@ -81,8 +81,8 @@ public class MimicarnationBlock extends FlowerBlock {
 			double z = (double)pos.getZ() + vec3.z - 0.18D;
 				level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x + random.nextDouble() / 4.0D, (double)pos.getY() + (0.7D - random.nextDouble() / 2.0D), z + random.nextDouble() / 4.0D, d0, d1, d2);
 			}
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 		} else
-		return InteractionResult.PASS;
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 }

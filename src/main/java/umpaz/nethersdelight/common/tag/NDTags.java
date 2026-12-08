@@ -4,7 +4,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import umpaz.nethersdelight.NethersDelight;
 
 public class NDTags {
@@ -26,10 +28,10 @@ public class NDTags {
     public static final TagKey<Item> HUNTING_TOOLS = modItemTag("tools/hunting_tools");
 
     private static TagKey<Item> modItemTag(String path) {
-        return TagKey.create(ForgeRegistries.Keys.ITEMS, new ResourceLocation(NethersDelight.MODID + ":" + path));
+        return TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, path));
     }
 
     private static TagKey<Block> modBlockTag(String path) {
-        return TagKey.create(ForgeRegistries.Keys.BLOCKS, new ResourceLocation(NethersDelight.MODID + ":" + path));
+        return TagKey.create(net.minecraft.core.registries.Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, path));
     }
 }

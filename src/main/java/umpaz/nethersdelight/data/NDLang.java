@@ -4,8 +4,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.LanguageProvider;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDBlocks;
 
@@ -23,8 +23,8 @@ public class NDLang extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
-        Set<RegistryObject<Block>> blocks = new HashSet<>(BLOCKS.getEntries());
-        Set<RegistryObject<Item>> items = new HashSet<>(ITEMS.getEntries());
+        Set<DeferredHolder<Block, ? extends Block>> blocks = new HashSet<>(BLOCKS.getEntries());
+        Set<DeferredHolder<Item, ? extends Item>> items = new HashSet<>(ITEMS.getEntries());
 
         blocks.remove(NDBlocks.PROPELPLANT_WALL_TORCH);
         blocks.forEach(b ->

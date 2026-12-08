@@ -16,7 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDBlocks;
 import umpaz.nethersdelight.common.registry.NDItems;
@@ -36,7 +39,7 @@ import java.util.stream.Collectors;
 @MethodsReturnNonnullByDefault
 public class CompositionRecipeCategory implements IRecipeCategory<CompositionDummy>
 {
-    public static final ResourceLocation UID = new ResourceLocation(FarmersDelight.MODID, "composition");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(FarmersDelight.MODID, "composition");
     private static final int slotSize = 22;
 
     private final Component title;
@@ -48,7 +51,7 @@ public class CompositionRecipeCategory implements IRecipeCategory<CompositionDum
 
     public CompositionRecipeCategory(IGuiHelper helper) {
         title = NDTextUtils.getTranslation("jei.composition");
-        ResourceLocation backgroundImage = new ResourceLocation(NethersDelight.MODID, "textures/gui/jei/composition.png");
+        ResourceLocation backgroundImage = ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "textures/gui/jei/composition.png");
         background = helper.createDrawable(backgroundImage, 0, 0, 118, 80);
         soulCompost = new ItemStack(NDBlocks.SOUL_COMPOST.get());
         richSoulSoil = new ItemStack(NDItems.RICH_SOUL_SOIL.get());
@@ -78,8 +81,8 @@ public class CompositionRecipeCategory implements IRecipeCategory<CompositionDum
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, CompositionDummy recipe, IFocusGroup focusGroup) {
-        List<ItemStack> accelerators = ForgeRegistries.BLOCKS.tags().getTag(NDTags.SOUL_COMPOST_ACTIVATORS).stream().map(ItemStack::new).collect(Collectors.toList());
-        List<ItemStack> flames = ForgeRegistries.BLOCKS.tags().getTag(NDTags.SOUL_COMPOST_FLAMES).stream().map(ItemStack::new).collect(Collectors.toList());
+        List<ItemStack> accelerators = BuiltInRegistries.BLOCK.getTag(NDTags.SOUL_COMPOST_ACTIVATORS).stream().flatMap(HolderSet.Named::stream).map(h -> new ItemStack(h.value())).filter(st -> !st.isEmpty()).collect(Collectors.toList());
+        List<ItemStack> flames = BuiltInRegistries.BLOCK.getTag(NDTags.SOUL_COMPOST_FLAMES).stream().flatMap(HolderSet.Named::stream).map(h -> new ItemStack(h.value())).filter(st -> !st.isEmpty()).collect(Collectors.toList());
 
         builder.addSlot(RecipeIngredientRole.INPUT, 9, 26).addItemStack(soulCompost);
         builder.addSlot(RecipeIngredientRole.OUTPUT, 93, 26).addItemStack(richSoulSoil);

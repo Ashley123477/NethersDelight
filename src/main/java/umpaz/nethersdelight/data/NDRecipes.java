@@ -8,26 +8,27 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import umpaz.nethersdelight.NethersDelight;
 import umpaz.nethersdelight.common.registry.NDItems;
 import umpaz.nethersdelight.common.tag.NDTags;
-import umpaz.nethersdelight.data.builder.NDCookingPotRecipeBuilder;
-import umpaz.nethersdelight.data.builder.NDCuttingBoardRecipeBuilder;
+import vectorwing.farmersdelight.data.builder.CuttingBoardRecipeBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
+import java.util.concurrent.CompletableFuture;
 import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
 import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.tag.ForgeTags;
+import vectorwing.farmersdelight.common.tag.CommonTags;
 import vectorwing.farmersdelight.data.builder.CookingPotRecipeBuilder;
 
 import javax.annotation.Nonnull;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class NDRecipes extends RecipeProvider {
     private final List<IRecipeContainer> recipeContainers;
 
-    public NDRecipes(PackOutput output) {
-        super(output);
+    public NDRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
         recipeContainers = List.of(
                 new Crafting(),
                 new Smelting(),
@@ -38,17 +39,17 @@ public class NDRecipes extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
+    protected void buildRecipes(@Nonnull RecipeOutput consumer) {
         this.recipeContainers.forEach(container -> container.buildRecipes(consumer));
     }
 
     private interface IRecipeContainer {
-        void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer);
+        void buildRecipes(@Nonnull RecipeOutput consumer);
     }
 
     private static class Crafting implements IRecipeContainer {
         @Override
-        public void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
+        public void buildRecipes(@Nonnull RecipeOutput consumer) {
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NDItems.SOUL_COMPOST.get())
                     .requires(Items.SOUL_SOIL)
                     .requires(Items.TWISTING_VINES)
@@ -60,7 +61,7 @@ public class NDRecipes extends RecipeProvider {
                     .requires(Items.WARPED_ROOTS)
                     .requires(Items.WARPED_ROOTS)
                     .unlockedBy("has_soil", InventoryChangeTrigger.TriggerInstance.hasItems(Items.SOUL_SOIL))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "soul_compost_from_warped_roots"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "soul_compost_from_warped_roots"));
 
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NDItems.SOUL_COMPOST.get())
                     .requires(Items.SOUL_SOIL)
@@ -73,7 +74,7 @@ public class NDRecipes extends RecipeProvider {
                     .requires(Items.BONE_MEAL)
                     .requires(Items.BONE_MEAL)
                     .unlockedBy("has_soil", InventoryChangeTrigger.TriggerInstance.hasItems(Items.SOUL_SOIL))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "soul_compost_from_hoglin_hide"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "soul_compost_from_hoglin_hide"));
 
             ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, NDItems.WARPED_MOLDY_MEAT.get())
                     .requires(Items.WARPED_ROOTS)
@@ -187,29 +188,29 @@ public class NDRecipes extends RecipeProvider {
 
     private static class Smelting implements IRecipeContainer {
         @Override
-        public void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
+        public void buildRecipes(@Nonnull RecipeOutput consumer) {
             foodSmeltingRecipe("hoglin_sirloin", NDItems.HOGLIN_LOIN.get(), NDItems.HOGLIN_SIRLOIN.get(), 0.35F, consumer);
 
             SimpleCookingRecipeBuilder.smelting(Ingredient.of(NDItems.IRON_MACHETE.get()), RecipeCategory.MISC,
                             Items.IRON_NUGGET, 0.1F, 200)
                     .unlockedBy("has_iron_machete", InventoryChangeTrigger.TriggerInstance.hasItems(NDItems.IRON_MACHETE.get()))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "iron_nugget_from_smelting_machete"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "iron_nugget_from_smelting_machete"));
             SimpleCookingRecipeBuilder.smelting(Ingredient.of(NDItems.GOLDEN_MACHETE.get()), RecipeCategory.MISC,
                             Items.GOLD_NUGGET, 0.1F, 200)
                     .unlockedBy("has_golden_machete", InventoryChangeTrigger.TriggerInstance.hasItems(NDItems.GOLDEN_MACHETE.get()))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "gold_nugget_from_smelting_machete"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "gold_nugget_from_smelting_machete"));
             SimpleCookingRecipeBuilder.blasting(Ingredient.of(NDItems.IRON_MACHETE.get()), RecipeCategory.MISC,
                             Items.IRON_NUGGET, 0.1F, 100)
                     .unlockedBy("has_iron_machete", InventoryChangeTrigger.TriggerInstance.hasItems(NDItems.IRON_MACHETE.get()))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "iron_nugget_from_blasting_machete"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "iron_nugget_from_blasting_machete"));
             SimpleCookingRecipeBuilder.blasting(Ingredient.of(NDItems.GOLDEN_MACHETE.get()), RecipeCategory.MISC,
                             Items.GOLD_NUGGET, 0.1F, 100)
                     .unlockedBy("has_golden_machete", InventoryChangeTrigger.TriggerInstance.hasItems(NDItems.GOLDEN_MACHETE.get()))
-                    .save(consumer, new ResourceLocation(NethersDelight.MODID, "gold_nugget_from_blasting_machete"));
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "gold_nugget_from_blasting_machete"));
         }
 
-        private void foodSmeltingRecipe(String name, ItemLike ingredient, ItemLike result, float experience, Consumer<FinishedRecipe> consumer) {
-            String namePrefix = new ResourceLocation(NethersDelight.MODID, name).toString();
+        private void foodSmeltingRecipe(String name, ItemLike ingredient, ItemLike result, float experience, RecipeOutput consumer) {
+            String namePrefix = ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, name).toString();
             SimpleCookingRecipeBuilder.smelting(Ingredient.of(ingredient), RecipeCategory.FOOD,
                             result, experience, 200)
                     .unlockedBy(name, InventoryChangeTrigger.TriggerInstance.hasItems(ingredient))
@@ -227,7 +228,7 @@ public class NDRecipes extends RecipeProvider {
 
     private static class Smithing implements IRecipeContainer {
         @Override
-        public void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
+        public void buildRecipes(@Nonnull RecipeOutput consumer) {
             netheriteSmithing(consumer, NDItems.DIAMOND_MACHETE.get(), RecipeCategory.TOOLS, NDItems.NETHERITE_MACHETE.get());
         }
     }
@@ -242,15 +243,15 @@ public class NDRecipes extends RecipeProvider {
         public static final float LARGE_EXP = 2.0F;
 
         @Override
-        public void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
+        public void buildRecipes(@Nonnull RecipeOutput consumer) {
             CookingPotRecipeBuilder.cookingPotRecipe(NDItems.STUFFED_HOGLIN.get(), 1, SLOW_COOKING, LARGE_EXP)
                     .addIngredient(ModItems.NETHER_SALAD.get())
                     .addIngredient(NDItems.RAW_STUFFED_HOGLIN.get())
                     .addIngredient(ModItems.NETHER_SALAD.get())
                     .unlockedByItems("has_raw_stuffed_hoglin", NDItems.RAW_STUFFED_HOGLIN.get())
                     .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                    .build(consumer);
-            NDCookingPotRecipeBuilder.cookingPotRecipe(NDItems.GRILLED_STRIDER.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "stuffed_hoglin"));
+            CookingPotRecipeBuilder.cookingPotRecipe(NDItems.GRILLED_STRIDER.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
                     .addIngredient(NDTags.RAW_STRIDER)
                     .addIngredient(Items.WARPED_FUNGUS)
                     .addIngredient(Items.CRIMSON_FUNGUS)
@@ -258,16 +259,16 @@ public class NDRecipes extends RecipeProvider {
                     .addIngredient(Items.CRIMSON_ROOTS)
                     .unlockedByItems("has_strider_slice", NDItems.STRIDER_SLICE.get())
                     .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                    .build(consumer);
-            NDCookingPotRecipeBuilder.cookingPotRecipe(NDItems.MAGMA_GELATIN.get(), 1, NORMAL_COOKING, MEDIUM_EXP, Items.LAVA_BUCKET)
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "grilled_strider"));
+            CookingPotRecipeBuilder.cookingPotRecipe(NDItems.MAGMA_GELATIN.get(), 1, NORMAL_COOKING, MEDIUM_EXP, Items.LAVA_BUCKET)
                     .addIngredient(Items.MAGMA_CREAM)
                     .addIngredient(Items.MAGMA_CREAM)
                     .addIngredient(Items.MAGMA_CREAM)
                     .addIngredient(NDItems.PROPELPEARL.get())
                     .unlockedByItems("has_propelpearl", NDItems.PROPELPEARL.get())
                     .setRecipeBookTab(CookingPotRecipeBookTab.MISC)
-                    .build(consumer);
-            NDCookingPotRecipeBuilder.cookingPotRecipe(NDItems.STRIDER_MOSS_STEW.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "magma_gelatin"));
+            CookingPotRecipeBuilder.cookingPotRecipe(NDItems.STRIDER_MOSS_STEW.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
                     .addIngredient(Items.WARPED_FUNGUS)
                     .addIngredient(Items.CRIMSON_FUNGUS)
                     .addIngredient(Items.CRIMSON_ROOTS)
@@ -275,23 +276,25 @@ public class NDRecipes extends RecipeProvider {
                     .addIngredient(NDTags.RAW_STRIDER)
                     .unlockedByItems("has_strider_slice", NDItems.STRIDER_SLICE.get())
                     .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                    .build(consumer);
+                    .save(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "strider_moss_stew"));
         }
     }
 
     private static class CuttingBoard implements IRecipeContainer {
+        private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> KNIFE_TOOLS = net.minecraft.tags.ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/knife"));
+
         @Override
-        public void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
-            NDCuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.STRIDER_SLICE.get()), Ingredient.of(ForgeTags.TOOLS_KNIVES), NDItems.GROUND_STRIDER.get(), 2)
-                    .build(consumer);
-            NDCuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.CRIMSON_FUNGUS_COLONY.get()), Ingredient.of(ForgeTags.TOOLS_KNIVES), Items.CRIMSON_FUNGUS, 5)
-                    .build(consumer);
-            NDCuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.WARPED_FUNGUS_COLONY.get()), Ingredient.of(ForgeTags.TOOLS_KNIVES), Items.WARPED_FUNGUS, 5)
-                    .build(consumer);
-            NDCuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.HOGLIN_HIDE.get()), Ingredient.of(ForgeTags.TOOLS_KNIVES), Items.LEATHER, 4)
-                    .build(consumer);
-            NDCuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.PROPELPLANT_CANE.get()), Ingredient.of(ForgeTags.TOOLS_KNIVES), Items.GUNPOWDER)
-                    .build(consumer);
+        public void buildRecipes(@Nonnull RecipeOutput consumer) {
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.STRIDER_SLICE.get()), Ingredient.of(KNIFE_TOOLS), NDItems.GROUND_STRIDER.get(), 2)
+                    .build(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "strider_slice"));
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.CRIMSON_FUNGUS_COLONY.get()), Ingredient.of(KNIFE_TOOLS), Items.CRIMSON_FUNGUS, 5)
+                    .build(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "crimson_fungus_colony"));
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.WARPED_FUNGUS_COLONY.get()), Ingredient.of(KNIFE_TOOLS), Items.WARPED_FUNGUS, 5)
+                    .build(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "warped_fungus_colony"));
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.HOGLIN_HIDE.get()), Ingredient.of(KNIFE_TOOLS), Items.LEATHER, 4)
+                    .build(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "hoglin_hide"));
+            CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(NDItems.PROPELPLANT_CANE.get()), Ingredient.of(KNIFE_TOOLS), Items.GUNPOWDER)
+                    .build(consumer, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "propelplant_cane"));
         }
     }
 }

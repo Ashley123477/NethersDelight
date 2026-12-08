@@ -3,27 +3,30 @@ package umpaz.nethersdelight.common.loot.modifier;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.common.loot.LootModifier;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jetbrains.annotations.NotNull;
 
 public class ReplaceItemModifier extends LootModifier {
-    public static final Supplier<Codec<ReplaceItemModifier>> CODEC = Suppliers.memoize(() ->
-        RecordCodecBuilder.create(inst -> codecStart(inst).and(
+    public static final MapCodec<ReplaceItemModifier> CODEC =
+        RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(
             inst.group(
                 Codec.INT.fieldOf("quantityOffset").forGetter(m -> m.replacementQuantityOffset),
                 Codec.FLOAT.fieldOf("quantityScaleFactor").forGetter(m -> m.replacementQuantityScaleFactor),
-                ForgeRegistries.ITEMS.getCodec().fieldOf("itemToReplace").forGetter(m -> m.itemToReplace),
-                ForgeRegistries.ITEMS.getCodec().fieldOf("replacementItem").forGetter(m -> m.itemToReplaceWith)
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("itemToReplace").forGetter(m -> m.itemToReplace),
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("replacementItem").forGetter(m -> m.itemToReplaceWith)
             )).apply(inst, ReplaceItemModifier::new)
-        ));
+        );
 
     private final int replacementQuantityOffset;
     private final float replacementQuantityScaleFactor;
@@ -62,7 +65,7 @@ public class ReplaceItemModifier extends LootModifier {
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec() {
-        return CODEC.get();
+    public MapCodec<? extends IGlobalLootModifier> codec() {
+        return CODEC;
     }
 }

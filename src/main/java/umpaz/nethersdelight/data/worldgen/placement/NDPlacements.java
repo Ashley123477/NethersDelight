@@ -3,7 +3,7 @@ package umpaz.nethersdelight.data.worldgen.placement;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -18,9 +18,9 @@ import umpaz.nethersdelight.data.worldgen.features.NDConfiguredFeatures;
 import java.util.List;
 
 public class NDPlacements {
-    public static final ResourceKey<PlacedFeature> PROPELPLANT_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, new ResourceLocation(NethersDelight.MODID, "propelplant_patch"));
+    public static final ResourceKey<PlacedFeature> PROPELPLANT_PATCH = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(NethersDelight.MODID, "propelplant_patch"));
 
-    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+    public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         HolderGetter<ConfiguredFeature<?, ?>> configuredFeatureLookup = context.lookup(Registries.CONFIGURED_FEATURE);
         Holder<ConfiguredFeature<?, ?>> propelplantPatchConfiguredFeature = configuredFeatureLookup.getOrThrow(NDConfiguredFeatures.PROPELPLANT_PATCH);
 
